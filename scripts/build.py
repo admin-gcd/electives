@@ -6,9 +6,9 @@ from html import escape as e
 data = json.load(open('data/courses.json'))
 images = json.load(open('images/manifest.json'))
 
-ICON_EXT = ('<svg class="icon-ext" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">'
-            '<circle cx="13" cy="13" r="13" fill="#dedede"/>'
-            '<path d="M9.5 16.5l7-7M11 9.5h5.5V15" fill="none" stroke="#383838" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ICON_EXT = ('<svg class="icon-ext" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">'
+            '<circle cx="13" cy="13" r="13" fill="#D9D9D9"/>'
+            '<path d="M8.82881 19.0283L7.77881 17.9783L16.4788 9.27832H11.5288V7.77832H19.0288V15.2783H17.5288V10.3283L8.82881 19.0283Z" fill="#383838"/></svg>')
 ARROW_L = ('<svg width="20" height="15" viewBox="0 0 20 15" aria-hidden="true"><path d="M19 7.5H1.5M7.5 1.5l-6 6 6 6" fill="none" '
            'stroke="#383838" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 ARROW_R = ('<svg width="20" height="15" viewBox="0 0 20 15" aria-hidden="true"><path d="M1 7.5h17.5M12.5 1.5l6 6-6 6" fill="none" '
