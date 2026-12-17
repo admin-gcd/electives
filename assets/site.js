@@ -53,6 +53,28 @@
     });
   });
 
+  // 6. Animations play only while on screen; each has a pause button; reduced-motion visitors start paused
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const vids = document.querySelectorAll('.slide.is-video');
+  const vidObserver = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      const fig = en.target, v = fig.querySelector('video');
+      if (en.isIntersecting && !fig.dataset.paused) { v.play().catch(() => {}); } else { v.pause(); }
+    });
+  }, { threshold: 0.6 });
+  vids.forEach((fig) => {
+    const v = fig.querySelector('video');
+    const btn = fig.querySelector('.vid-toggle');
+    const set = (paused) => {
+      if (paused) { fig.dataset.paused = '1'; v.pause(); } else { delete fig.dataset.paused; v.play().catch(() => {}); }
+      btn.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    };
+    if (calm.matches) { fig.dataset.paused = '1'; btn.classList.add('is-paused'); btn.setAttribute('aria-label', 'Play animation'); v.preload = 'metadata'; }
+    btn.addEventListener('click', () => set(!fig.dataset.paused));
+    vidObserver.observe(fig);
+  });
+
   // 5. Galleries: one image at a time, arrows on desktop, swipe on phones
   document.querySelectorAll('.gallery').forEach((g) => {
     const track = g.querySelector('.gal-track');

@@ -28,7 +28,8 @@ def edge_color(im):
     sw, sh = small.size; sb = max(1, b * sw // w)
     px = []
     for box in [(0, 0, sw, sb), (0, sh - sb, sw, sh), (0, 0, sb, sh), (sw - sb, 0, sw, sh)]:
-        px += list(small.crop(box).getdata())
+        b = small.crop(box).convert('RGB').tobytes()
+        px += [b[k:k + 3] for k in range(0, len(b), 3)]
     med = [sorted(c[i] for c in px)[len(px) // 2] for i in range(3)]
     return '#%02x%02x%02x' % tuple(med)
 

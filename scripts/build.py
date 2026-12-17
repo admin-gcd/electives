@@ -1,10 +1,22 @@
-"""Build index.html from data/courses.json and images/manifest.json.
-Run from the repo root: python3 scripts/build.py"""
-import json, re
+"""Build the page from data/courses.json and an image manifest.
+Run from the repo root:
+  python3 scripts/build.py                          -> index.html, using images/manifest.json
+  python3 scripts/build.py _site/images/manifest.json _site/index.html   (what the GitHub build does)"""
+import json, re, sys
 from html import escape as e
 
+MANIFEST = sys.argv[1] if len(sys.argv) > 1 else 'images/manifest.json'
+OUT = sys.argv[2] if len(sys.argv) > 2 else 'index.html'
 data = json.load(open('data/courses.json'))
-images = json.load(open('images/manifest.json'))
+images = json.load(open(MANIFEST))
+
+INTRO = data.get('intro') or ('The Graduate Communications Design department opens its courses to graduate students across Pratt. '
+                              'Each semester, studios and electives from the MFA in Communications Design and the MS in Packaging, '
+                              'Identities and Systems Design welcome students from every school of the Institute.')
+QUESTIONS = data.get('questions') or 'Ask us about prerequisites, sections or how to register from another program.'
+PAUSE = ('<svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/>'
+         '<rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>'
+         '<svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>')
 
 ICON_EXT = ('<svg class="icon-ext" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">'
             '<circle cx="13" cy="13" r="13" fill="#D9D9D9"/>'
@@ -48,11 +60,17 @@ def gallery(c):
     imgs = images.get(c['slug'], [])
     if not imgs:
         return ''
-    slides = ''.join(
-        f'<figure class="slide" style="background:{i.get("bg", "#eeeeee")}"><img src="{i["src"]}" width="{i["w"]}" height="{i["h"]}" '
-        f'alt="{e(("Student work by " + i["credit"]) if i["credit"] else "Student work from " + c["title"])}" '
-        f'loading="{"eager" if n == 0 else "lazy"}" decoding="async"></figure>'
-        for n, i in enumerate(imgs))
+    def slide(n, i):
+        alt = e(("Student work by " + i["credit"]) if i.get("credit") else "Student work from " + c["title"])
+        bg = i.get("bg", "#eeeeee")
+        if i.get('kind') == 'video':
+            return (f'<figure class="slide is-video" style="background:{bg}">'
+                    f'<video src="{i["src"]}" poster="{i["poster"]}" width="{i["w"]}" height="{i["h"]}" '
+                    f'muted loop playsinline preload="none" aria-label="{alt} (animation)"></video>'
+                    f'<button class="vid-toggle" type="button" aria-label="Pause animation">{PAUSE}</button></figure>')
+        return (f'<figure class="slide" style="background:{bg}"><img src="{i["src"]}" width="{i["w"]}" height="{i["h"]}" '
+                f'alt="{alt}" loading="{"eager" if n == 0 else "lazy"}" decoding="async"></figure>')
+    slides = ''.join(slide(n, i) for n, i in enumerate(imgs))
     controls = ''
     if len(imgs) > 1:
         controls = (f'<button class="gal-btn prev" type="button" aria-label="Previous image" disabled>{ARROW_L}</button>'
@@ -91,6 +109,7 @@ def collage(seed):
     import random
     rnd = random.Random(seed)
     queues = [list(images[c['slug']]) for c in data['courses'] if images.get(c['slug'])]
+    queues = [q for q in queues if q]
     pool = []
     while any(queues):
         for q in queues:
@@ -123,7 +142,7 @@ def collage(seed):
     out = []
     for z, k in enumerate(order, 1):
         x, y, w, h, img = pieces[k]
-        out.append((z, f'<img src="{img["src"]}" alt="" loading="eager" decoding="async" '
+        out.append((z, f'<img src="{img.get("poster") or img["src"]}" alt="" loading="eager" decoding="async" '
                        f'style="left:{x / W * 100:.2f}%;top:{y / H * 100:.2f}%;width:{w / W * 100:.2f}%;'
                        f'aspect-ratio:{img["w"]}/{img["h"]};z-index:{z}">'))
     return ''.join(html for _, html in out)
@@ -167,7 +186,7 @@ page = f'''<!doctype html>
 <main class="page">
   <section class="intro">
     <h1 class="page-title">GCD Electives</h1>
-    <p class="intro-text">The Graduate Communications Design department opens its courses to graduate students across Pratt. Each semester, studios and electives from the MFA in Communications Design and the MS in Packaging, Identities and Systems Design welcome students from every school of the Institute.</p>
+    <p class="intro-text">{e(INTRO)}</p>
   </section>
 
   <nav class="dock" id="dock" aria-label="Courses by category">{dock_list()}</nav>
@@ -176,7 +195,7 @@ page = f'''<!doctype html>
     <h2 class="semester-title">{e(data["semester"])}</h2>
     <h3 class="questions-title">Questions?</h3>
     <div class="questions">
-      <p>Ask us about prerequisites, sections or how to register from another program.</p>
+      <p>{e(QUESTIONS)}</p>
       <a class="pill" href="mailto:{e(email)}">drop us a note</a>
     </div>
   </section>
@@ -193,5 +212,5 @@ page = f'''<!doctype html>
 </body>
 </html>
 '''
-open('index.html', 'w').write(page)
-print('index.html', len(page), 'bytes;', len(data['courses']), 'courses in', len(arcs), 'categories')
+open(OUT, 'w').write(page)
+print(OUT, len(page), 'bytes;', len(data['courses']), 'courses in', len(arcs), 'categories')
