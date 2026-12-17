@@ -1,13 +1,16 @@
 {
  "semester": "Spring 2027",
  "email": "admin.gcd@pratt.edu",
+ "intro": "The Graduate Communications Design department opens its courses to graduate students across Pratt. Each semester, studios and electives from the MFA in Communications Design and the MS in Packaging, Identities and Systems Design welcome students from every school of the Institute.",
+ "questions": "Ask us about prerequisites, sections or how to register from another program.",
  "arcs": [
   "Visual Design",
   "Image & Text",
   "Typography",
   "Packaging",
   "Professional Practice",
-  "Branding"
+  "Branding",
+  "The site lists categories in this order. Rename or reorder here; every course on This semester needs one of these."
  ],
  "courses": [
   {
@@ -20,9 +23,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES710B",
    "website": "",
    "press": "",
-   "slug": "des-710b",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-710b"
   },
   {
    "number": "DES 730A",
@@ -34,9 +35,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES730A",
    "website": "",
    "press": "",
-   "slug": "des-730a",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-730a"
   },
   {
    "number": "DES 741",
@@ -48,9 +47,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES741",
    "website": "",
    "press": "https://www.pratt.edu/prattfolio/stories/change-your-gaze/",
-   "slug": "des-741",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-741"
   },
   {
    "number": "DES 651",
@@ -62,9 +59,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES651",
    "website": "",
    "press": "",
-   "slug": "des-651",
-   "source": "catalog",
-   "note": "Catalog bulletin text as placeholder"
+   "slug": "des-651"
   },
   {
    "number": "DES 683",
@@ -76,9 +71,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES683",
    "website": "",
    "press": "",
-   "slug": "des-683",
-   "source": "catalog",
-   "note": "Catalog bulletin text as placeholder"
+   "slug": "des-683"
   },
   {
    "number": "DES 751",
@@ -90,9 +83,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES751",
    "website": "",
    "press": "",
-   "slug": "des-751",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-751"
   },
   {
    "number": "DES 642",
@@ -104,9 +95,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES642",
    "website": "",
    "press": "",
-   "slug": "des-642",
-   "source": "catalog",
-   "note": "Catalog bulletin text as placeholder"
+   "slug": "des-642"
   },
   {
    "number": "DES 644",
@@ -118,9 +107,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES644",
    "website": "",
    "press": "",
-   "slug": "des-644",
-   "source": "catalog",
-   "note": "Catalog bulletin text as placeholder"
+   "slug": "des-644"
   },
   {
    "number": "DES 628",
@@ -132,9 +119,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES628",
    "website": "",
    "press": "",
-   "slug": "des-628",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-628"
   },
   {
    "number": "DES 629",
@@ -146,9 +131,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES629",
    "website": "",
    "press": "",
-   "slug": "des-629",
-   "source": "catalog",
-   "note": "Catalog bulletin text as placeholder"
+   "slug": "des-629"
   },
   {
    "number": "DES 633",
@@ -160,9 +143,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES633",
    "website": "",
    "press": "",
-   "slug": "des-633",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-633"
   },
   {
    "number": "DES 655",
@@ -174,9 +155,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES655",
    "website": "",
    "press": "",
-   "slug": "des-655",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-655"
   },
   {
    "number": "DES 639",
@@ -188,9 +167,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES639",
    "website": "",
    "press": "",
-   "slug": "des-639",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-639"
   },
   {
    "number": "DES 640",
@@ -202,9 +179,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES640",
    "website": "",
    "press": "",
-   "slug": "des-640",
-   "source": "sheet",
-   "note": ""
+   "slug": "des-640"
   },
   {
    "number": "DES 659",
@@ -216,9 +191,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES659",
    "website": "",
    "press": "",
-   "slug": "des-659-01",
-   "source": "placeholder",
-   "note": "Section topic unknown"
+   "slug": "des-659-01"
   },
   {
    "number": "DES 659",
@@ -230,9 +203,7 @@
    "catalog": "https://pratt-gr.catalog.prod.coursedog.com/courses/DES659",
    "website": "",
    "press": "",
-   "slug": "des-659-03",
-   "source": "placeholder",
-   "note": "Section topic unknown"
+   "slug": "des-659-03"
   }
  ]
 }
