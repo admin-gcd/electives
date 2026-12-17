@@ -6,6 +6,7 @@
   --dock-bg: #f5f5f5;
   --pill-bg: #f0f0f0;
   --frame: #eeeeee;
+  --rule-gray: #747474;
   --content: 1000px;
   --dock-w: 1080px;
   --side: 24px;
@@ -35,9 +36,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* ─── Masthead ─────────────────────────────────────────── */
-.masthead { height: 420px; overflow: hidden; background: #ececec; }
-.mast-strip { display: flex; height: 100%; gap: 0; }
-.mast-strip img { height: 100%; width: auto; flex: 1 1 calc(var(--r) * 100px); min-width: 0; object-fit: cover; }
+.masthead { --mast-h: 420px; position: relative; height: var(--mast-h); overflow: hidden; background: var(--bg); }
+/* the collage is laid out on a 1440×420 canvas; it scales with the page and is cropped, never squeezed */
+.mast-canvas {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100%, calc(var(--mast-h) * 1440 / 420)); aspect-ratio: 1440 / 420;
+}
+.mast-canvas img { position: absolute; height: auto; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 
 /* ─── Page column ─────────────────────────────────────── */
 .page {
@@ -59,44 +64,67 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: linear-gradient(var(--dock-bg), var(--dock-bg)) padding-box, var(--grad-ring) border-box;
   padding: 60px 38px;
 }
-.dock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: var(--content); margin: 0 auto; }
-.dock-arc { padding: 12px; display: flex; flex-direction: column; gap: 16px; }
+.dock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; max-width: var(--content); margin: 0 auto; }
+.dock-arc { align-self: start; border-left: 1px solid var(--rule-gray); padding: 2px 0 2px 16px; display: flex; flex-direction: column; gap: 16px; }
 .dock-arc-head {
   display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left;
   font-family: var(--text); font-weight: 700; font-size: 26px; line-height: 40px; letter-spacing: 0.04em; cursor: default;
 }
 .dock-arc-head .chev { display: none; }
 .dock-arc ul { list-style: none; display: flex; flex-direction: column; gap: 16px; }
-.dock-arc a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 20px; line-height: 28px; }
-.dock-arc a:hover .dock-name, .dock-arc a:focus-visible .dock-name { text-decoration: underline; text-underline-offset: 4px; }
-.dock-go { flex: none; font-size: 18px; opacity: 0.7; }
+.dock-arc a { display: block; font-size: 20px; line-height: 28px; }
+.dock-arc a:hover, .dock-arc a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ─── Sticky bar + panel ──────────────────────────────── */
-.dock-bar {
-  position: fixed; top: 16px; left: 0; right: 0; margin-inline: auto; width: min(var(--content), calc(100% - 2 * var(--side)));
-  z-index: 20; transition: top .25s ease, opacity .25s ease;
+/* ─── Floating dock: collapses to the category name, opens in place ─── */
+.dock-float {
+  position: fixed; top: 16px; left: 0; right: 0; z-index: 20;
+  display: flex; justify-content: center; padding: 0 var(--side); pointer-events: none;
+  transition: top .25s ease, opacity .25s ease;
 }
-.dock-bar::before {
-  content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--bar-h) + 40px); z-index: -1; pointer-events: none;
+.dock-float::before {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--bar-h) + 40px); z-index: -1;
   background: linear-gradient(var(--bg) 65%, rgba(248,248,248,0));
 }
-.dock-bar.is-hidden { top: calc(-1 * var(--bar-h) - 24px); opacity: 0; pointer-events: none; }
-.dock-bar-btn {
-  width: 100%; height: var(--bar-h); border-radius: 48px; display: flex; align-items: center; justify-content: center; gap: 14px;
-  font-weight: 700; font-size: 26px; letter-spacing: 0.04em;
-  border: 2px solid transparent;
-  background: linear-gradient(var(--pill-bg), var(--pill-bg)) padding-box, var(--grad-ring) border-box;
-  box-shadow: 0 6px 24px rgba(0,0,0,.06);
-}
-.dock-bar-btn .chev { transition: transform .2s ease; }
-.dock-bar-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.dock-panel {
-  margin-top: 12px; border-radius: 36px; padding: 36px 26px; max-height: calc(100vh - var(--bar-h) - 60px); overflow: auto;
+.dock-float.is-hidden { top: calc(-1 * var(--bar-h) - 24px); opacity: 0; }
+.dock-float.is-hidden .float-shell { pointer-events: none; }
+.float-shell {
+  pointer-events: auto; position: relative; width: min(var(--content), 100%); min-height: var(--bar-h);
+  display: grid; grid-template-rows: 0fr; border-radius: 48px;
   border: 2px solid transparent;
   background: linear-gradient(var(--dock-bg), var(--dock-bg)) padding-box, var(--grad-ring) border-box;
-  box-shadow: 0 12px 40px rgba(0,0,0,.10);
+  box-shadow: 0 6px 24px rgba(0,0,0,.06);
+  transition: width .32s ease, grid-template-rows .32s ease, border-radius .32s ease, box-shadow .32s ease;
 }
-.dock-scrim { position: fixed; inset: 0; background: rgba(248,248,248,.6); z-index: 19; }
+.float-head {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bar-h) - 4px);
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  font-weight: 700; font-size: 26px; letter-spacing: 0.04em; transition: opacity .18s ease;
+}
+.float-close {
+  position: absolute; top: 18px; right: 24px; width: 40px; height: 40px; z-index: 1;
+  display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.float-close .chev { transform: rotate(180deg); }
+.float-body { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .18s ease; }
+.float-inner { padding: 60px 38px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; }
+.float-body .dock-arc-head .chev { display: none; }
+
+.dock-float.is-open .float-shell {
+  width: min(var(--dock-w), 100%); grid-template-rows: 1fr; border-radius: 60px; box-shadow: 0 12px 40px rgba(0,0,0,.10);
+}
+.dock-float.is-open .float-head { opacity: 0; pointer-events: none; }
+.dock-float.is-open .float-close { opacity: 1; pointer-events: auto; transition-delay: .14s; }
+.dock-float.is-open .float-body { opacity: 1; transition-delay: .14s; }
+
+.dock-scrim {
+  position: fixed; inset: 0; z-index: 19; background: rgba(248,248,248,.7);
+  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+}
+.dock-scrim.is-on { opacity: 1; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-shell, .float-head, .float-close, .float-body, .dock-scrim, .dock-float { transition: none !important; }
+}
 
 /* ─── Semester + questions ────────────────────────────── */
 .semester { display: flex; flex-direction: column; gap: 32px; padding-top: 32px; }
@@ -112,8 +140,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pill:hover { background: linear-gradient(#e8e8e8, #e8e8e8) padding-box, var(--grad-ring) border-box; }
 
 /* ─── Arc sections + course blocks ────────────────────── */
-.arc { display: flex; flex-direction: column; gap: 48px; scroll-margin-top: 110px; }
-.arc-title { font-weight: 700; font-size: 26px; line-height: 40px; letter-spacing: 0.04em; padding-top: 24px; }
+.arc { display: flex; flex-direction: column; gap: 48px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rule { border: 0; height: 2px; background: var(--grad-line); margin-top: 24px; }
 .course { display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 104px; }
 .course-label { font-family: var(--display); font-size: 24px; line-height: 28px; letter-spacing: 0.04em; display: flex; gap: 8px; }
@@ -122,6 +150,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* gallery: one image at a time, fitted to height, centered */
 .gallery { position: relative; height: 600px; background: var(--frame); }
+.slide { background: var(--frame); }
 .gal-track {
   display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
   scrollbar-width: none; overscroll-behavior-x: contain;
@@ -153,16 +182,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (max-width: 768px) {
   body { font-size: 17px; line-height: 28px; }
   :root { --bar-h: 56px; }
-  .masthead { height: 220px; }
+  .masthead { --mast-h: 240px; }
   .page { gap: 32px; padding: 40px var(--side) 56px; }
   .page-title { font-size: 36px; line-height: 44px; }
   .intro { gap: 20px; }
   .intro-text, .questions p, .lead { font-size: 18px; line-height: 30px; letter-spacing: 0.01em; }
 
   .dock { border-radius: 32px; padding: 20px 12px; }
-  .dock-grid { grid-template-columns: 1fr; gap: 0; }
-  .dock-arc { padding: 12px; gap: 0; }
-  .dock-arc + .dock-arc { border-top: 1px solid #e2e2e2; }
+  .dock-grid { grid-template-columns: 1fr; gap: 12px; }
+  .dock-arc { padding: 6px 0 6px 14px; gap: 0; }
   .dock-arc-head { font-size: 20px; line-height: 32px; cursor: pointer; }
   .dock-arc-head .chev { display: block; transition: transform .2s ease; }
   .dock-arc-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
@@ -170,12 +198,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .dock-arc.is-open ul { display: flex; }
   .dock-arc a { font-size: 17px; line-height: 24px; }
 
-  .dock-bar { top: 10px; }
-  .dock-panel .dock-arc ul { display: flex; }
-  .dock-panel .dock-arc-head { cursor: default; }
-  .dock-panel .dock-arc-head .chev { display: none; }
-  .dock-bar-btn { font-size: 18px; }
-  .dock-panel { position: fixed; left: 0; right: 0; top: calc(var(--bar-h) + 20px); bottom: 0; margin: 0; border-radius: 28px 28px 0 0; padding: 20px 12px; max-height: none; }
+  .dock-float { top: 10px; }
+  .float-head { font-size: 18px; }
+  .float-shell, .dock-float.is-open .float-shell { border-radius: 28px; }
+  .float-inner { padding: 56px 16px 20px; max-height: calc(100dvh - 24px); }
+  .float-close { top: 10px; right: 12px; }
+  .float-body .dock-arc ul { display: flex; padding-bottom: 6px; }
+  .float-body .dock-arc-head { cursor: default; }
 
   .semester { gap: 20px; padding-top: 16px; }
   .semester-title { font-size: 32px; line-height: 40px; }
@@ -183,8 +212,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .questions { grid-template-columns: 1fr; gap: 20px; }
   .pill { justify-self: start; font-size: 18px; padding: 8px 32px; }
 
-  .arc { gap: 32px; scroll-margin-top: 80px; }
-  .arc-title { font-size: 20px; line-height: 32px; }
+  .arc { gap: 32px; }
   .course { gap: 16px; scroll-margin-top: 76px; }
   .course-label { font-size: 18px; line-height: 24px; }
   .course-title { font-size: 24px; line-height: 32px; }

@@ -4,55 +4,64 @@
    "src": "images/des-710b/01.jpg",
    "w": 1200,
    "h": 1200,
-   "credit": "Snigdha Pamula"
+   "credit": "Snigdha Pamula",
+   "bg": "#ffffff"
   },
   {
    "src": "images/des-710b/02.jpg",
    "w": 2000,
    "h": 1080,
-   "credit": "Xueyan Ma"
+   "credit": "Xueyan Ma",
+   "bg": "#000000"
   },
   {
    "src": "images/des-710b/03.jpg",
    "w": 1740,
    "h": 1200,
-   "credit": "Ying Yang"
+   "credit": "Ying Yang",
+   "bg": "#646178"
   },
   {
    "src": "images/des-710b/04.jpg",
    "w": 2000,
    "h": 920,
-   "credit": "Snigdha Pamula"
+   "credit": "Snigdha Pamula",
+   "bg": "#ffffff"
   },
   {
    "src": "images/des-710b/05.jpg",
    "w": 1601,
    "h": 1200,
-   "credit": "Xu Mingru"
+   "credit": "Xu Mingru",
+   "bg": "#b5b5b7"
   },
   {
    "src": "images/des-710b/06.jpg",
    "w": 1920,
    "h": 1200,
-   "credit": "Xuecheng Xiong"
+   "credit": "Xuecheng Xiong",
+   "bg": "#1a1a1a"
   },
   {
    "src": "images/des-710b/07.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": "Yankun Tai"
+   "credit": "Yankun Tai",
+   "bg": "#e7e6eb"
   },
   {
    "src": "images/des-710b/08.jpg",
    "w": 1855,
    "h": 1200,
-   "credit": "Yiwen Tu"
+   "credit": "Yiwen Tu",
+   "bg": "#f0f0f0"
   },
   {
    "src": "images/des-710b/09.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#82827e"
   }
  ],
  "des-730a": [
@@ -60,13 +69,15 @@
    "src": "images/des-730a/01.jpg",
    "w": 900,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#c9bebb"
   },
   {
    "src": "images/des-730a/02.jpg",
    "w": 1600,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#b4b2b5"
   }
  ],
  "des-741": [
@@ -74,43 +85,50 @@
    "src": "images/des-741/01.jpg",
    "w": 2000,
    "h": 1119,
-   "credit": "Yuxuan Liu"
+   "credit": "Yuxuan Liu",
+   "bg": "#f8f8fa"
   },
   {
    "src": "images/des-741/02.jpg",
    "w": 800,
    "h": 1200,
-   "credit": "Xiaofeng Wang"
+   "credit": "Xiaofeng Wang",
+   "bg": "#e8e8e7"
   },
   {
    "src": "images/des-741/03.jpg",
    "w": 900,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#b9bab1"
   },
   {
    "src": "images/des-741/04.jpg",
    "w": 1200,
    "h": 1200,
-   "credit": "Yuxuan Liu"
+   "credit": "Yuxuan Liu",
+   "bg": "#020202"
   },
   {
    "src": "images/des-741/05.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": "Huating Yu"
+   "credit": "Huating Yu",
+   "bg": "#50564c"
   },
   {
    "src": "images/des-741/06.jpg",
    "w": 1773,
    "h": 1200,
-   "credit": "Jiaqi Song"
+   "credit": "Jiaqi Song",
+   "bg": "#c1bab6"
   },
   {
    "src": "images/des-741/07.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": "Jinrong Jia"
+   "credit": "Jinrong Jia",
+   "bg": "#70674c"
   }
  ],
  "des-642": [
@@ -118,13 +136,15 @@
    "src": "images/des-642/01.jpg",
    "w": 2000,
    "h": 1018,
-   "credit": "Sheikah Alshaihah"
+   "credit": "Sheikah Alshaihah",
+   "bg": "#d0f2fe"
   },
   {
    "src": "images/des-642/02.jpg",
    "w": 778,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#c39696"
   }
  ],
  "des-644": [
@@ -132,13 +152,15 @@
    "src": "images/des-644/01.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": ""
+   "credit": "",
+   "bg": "#82827e"
   },
   {
    "src": "images/des-644/02.jpg",
    "w": 1800,
    "h": 1200,
-   "credit": "Yu Zhao"
+   "credit": "Yu Zhao",
+   "bg": "#a6a7a9"
   }
  ]
 }

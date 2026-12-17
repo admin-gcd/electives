@@ -15,7 +15,6 @@ ARROW_R = ('<svg width="20" height="15" viewBox="0 0 20 15" aria-hidden="true"><
            'stroke="#383838" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 CHEVRON = ('<svg class="chev" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 1.5l6.5 6.5 6.5-6.5" fill="none" '
            'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-ARROW_DOWN = '<span class="dock-go" aria-hidden="true">↓</span>'
 
 
 def slugify(s):
@@ -33,11 +32,11 @@ arcs = [a for a in data['arcs'] if any(c['arc'] == a for c in data['courses'])]
 by_arc = {a: [c for c in data['courses'] if c['arc'] == a] for a in arcs}
 
 
-def dock_list(ids=True):
+def dock_list():
     cols = []
     for a in arcs:
         items = ''.join(
-            f'<li><a href="#{c["slug"]}"><span class="dock-name">{e(c["title"])}</span>{ARROW_DOWN}</a></li>'
+            f'<li><a href="#{c["slug"]}">{e(c["title"])}</a></li>'
             for c in by_arc[a])
         cols.append(
             f'<div class="dock-arc"><button class="dock-arc-head" type="button" aria-expanded="false">'
@@ -50,7 +49,7 @@ def gallery(c):
     if not imgs:
         return ''
     slides = ''.join(
-        f'<figure class="slide"><img src="{i["src"]}" width="{i["w"]}" height="{i["h"]}" '
+        f'<figure class="slide" style="background:{i.get("bg", "#eeeeee")}"><img src="{i["src"]}" width="{i["w"]}" height="{i["h"]}" '
         f'alt="{e(("Student work by " + i["credit"]) if i["credit"] else "Student work from " + c["title"])}" '
         f'loading="{"eager" if n == 0 else "lazy"}" decoding="async"></figure>'
         for n, i in enumerate(imgs))
@@ -74,26 +73,63 @@ def links(c):
 def course(c):
     p, n = label(c)
     desc = ''.join(f'<p class="desc">{e(x.strip())}</p>' for x in c['description'].split('\n\n') if x.strip())
+    lead = f'<p class="lead">{e(c["lead"])}</p>' if c.get('lead') else ''
     return (f'<article class="course" id="{c["slug"]}">'
             f'<hr class="rule">'
             f'<p class="course-label"><span>{e(p)}</span> <span>{e(n)}</span></p>'
             f'<h3 class="course-title">{e(c["title"])}</h3>'
-            f'<p class="lead">{e(c["lead"])}</p>'
-            f'{gallery(c)}{desc}{links(c)}</article>')
+            f'{lead}{gallery(c)}{desc}{links(c)}</article>')
 
 
 sections = ''.join(
     f'<section class="arc" id="arc-{slugify(a)}" data-arc="{e(a)}">'
-    f'<h2 class="arc-title">{e(a)}</h2>{"".join(course(c) for c in by_arc[a])}</section>'
+    f'<h2 class="sr-only">{e(a)}</h2>{"".join(course(c) for c in by_arc[a])}</section>'
     for a in arcs)
 
-# masthead: a strip of student work drawn from this semester's galleries
-mast = []
-for c in data['courses']:
-    for i in images.get(c['slug'], [])[:2]:
-        mast.append(i)
-mast = mast[:8]
-mast_html = ''.join(f'<img src="{i["src"]}" alt="" loading="eager" style="--r:{i["w"] / i["h"]:.3f}">' for i in mast)
+# masthead: an overlapping collage drawn from every course folder, a few images from each in turn
+def collage(seed):
+    import random
+    rnd = random.Random(seed)
+    queues = [list(images[c['slug']]) for c in data['courses'] if images.get(c['slug'])]
+    pool = []
+    while any(queues):
+        for q in queues:
+            if q:
+                pool.append(q.pop(0))
+    if not pool:
+        return ''
+    W, H = 1440, 420                       # design canvas, scaled to the page width
+    # three loose rows; pieces within a row barely touch, rows overlap each other
+    bands = {'top': -40.0, 'mid': 60.0, 'bottom': 140.0}
+    pieces, n = [], 0
+    while min(bands.values()) < W + 10:
+        band = min(bands, key=bands.get)
+        img = pool[n % len(pool)]; n += 1
+        r = img['w'] / img['h']
+        h = rnd.uniform(170, 250) if rnd.random() < 0.45 else rnd.uniform(120, 170)
+        w = h * r
+        if w > 330:
+            w = 330; h = w / r
+        x = bands[band]
+        if band == 'top':
+            y = rnd.uniform(-80, -10)
+        elif band == 'mid':
+            y = rnd.uniform(110, 190) - h / 2 + 40
+        else:
+            y = rnd.uniform(H - h - 10, H - h + 70)
+        pieces.append((x, y, w, h, img))
+        bands[band] = x + w + rnd.uniform(-10, 80)
+    order = list(range(len(pieces))); rnd.shuffle(order)
+    out = []
+    for z, k in enumerate(order, 1):
+        x, y, w, h, img = pieces[k]
+        out.append((z, f'<img src="{img["src"]}" alt="" loading="eager" decoding="async" '
+                       f'style="left:{x / W * 100:.2f}%;top:{y / H * 100:.2f}%;width:{w / W * 100:.2f}%;'
+                       f'aspect-ratio:{img["w"]}/{img["h"]};z-index:{z}">'))
+    return ''.join(html for _, html in out)
+
+
+mast_html = collage(data['semester'])
 
 email = data['email']
 page = f'''<!doctype html>
@@ -111,15 +147,18 @@ page = f'''<!doctype html>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header class="masthead" aria-hidden="true"><div class="mast-strip">{mast_html}</div></header>
+<header class="masthead" aria-hidden="true"><div class="mast-canvas">{mast_html}</div></header>
 
-<div class="dock-bar" id="dock-bar" hidden>
-  <button class="dock-bar-btn" type="button" aria-expanded="false" aria-controls="dock-panel">
-    <span class="dock-bar-label" id="dock-bar-label">{e(arcs[0])}</span>{CHEVRON}
-  </button>
-  <div class="dock-panel" id="dock-panel" hidden>{dock_list()}</div>
+<div class="dock-float is-hidden" id="dock-float">
+  <div class="float-shell">
+    <button class="float-head" id="float-head" type="button" aria-expanded="false" aria-controls="float-body">
+      <span class="float-label" id="float-label">{e(arcs[0])}</span>{CHEVRON}
+    </button>
+    <button class="float-close" id="float-close" type="button" aria-label="Close the course list" tabindex="-1">{CHEVRON}</button>
+    <div class="float-body" id="float-body" inert><div class="float-inner">{dock_list()}</div></div>
+  </div>
 </div>
-<div class="dock-scrim" id="dock-scrim" hidden></div>
+<div class="dock-scrim" id="dock-scrim"></div>
 
 <main class="page">
   <section class="intro">
@@ -127,7 +166,7 @@ page = f'''<!doctype html>
     <p class="intro-text">The Graduate Communications Design department opens its courses to graduate students across Pratt. Each semester, studios and electives from the MFA in Communications Design and the MS in Packaging, Identities and Systems Design welcome students from every school of the Institute.</p>
   </section>
 
-  <nav class="dock" id="dock" aria-label="Courses by arc">{dock_list()}</nav>
+  <nav class="dock" id="dock" aria-label="Courses by category">{dock_list()}</nav>
 
   <section class="semester">
     <h2 class="semester-title">{e(data["semester"])}</h2>
@@ -151,4 +190,4 @@ page = f'''<!doctype html>
 </html>
 '''
 open('index.html', 'w').write(page)
-print('index.html', len(page), 'bytes;', len(data['courses']), 'courses in', len(arcs), 'arcs')
+print('index.html', len(page), 'bytes;', len(data['courses']), 'courses in', len(arcs), 'categories')

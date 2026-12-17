@@ -20,6 +20,18 @@ def credit(name):
         out.append(t.capitalize())
     return ' '.join(out) if len(out) >= 2 else ''
 
+def edge_color(im):
+    """Median color of the outer border, used to fill the gallery frame around the image."""
+    w, h = im.size
+    b = max(2, int(min(w, h) * 0.02))
+    small = im.resize((max(1, w // 4), max(1, h // 4))) if min(w, h) > 400 else im
+    sw, sh = small.size; sb = max(1, b * sw // w)
+    px = []
+    for box in [(0, 0, sw, sb), (0, sh - sb, sw, sh), (0, 0, sb, sh), (sw - sb, 0, sw, sh)]:
+        px += list(small.crop(box).getdata())
+    med = [sorted(c[i] for c in px)[len(px) // 2] for i in range(3)]
+    return '#%02x%02x%02x' % tuple(med)
+
 def main(mapping_path, out_dir):
     mapping = json.load(open(mapping_path))
     manifest = {}
@@ -36,7 +48,7 @@ def main(mapping_path, out_dir):
             im.thumbnail((MAX_W, MAX_H), Image.LANCZOS)
             fn = f'{i:02d}.jpg'
             im.save(os.path.join(d, fn), 'JPEG', quality=80, optimize=True, progressive=True)
-            items.append({'src': f'images/{slug}/{fn}', 'w': im.width, 'h': im.height, 'credit': credit(src)})
+            items.append({'src': f'images/{slug}/{fn}', 'w': im.width, 'h': im.height, 'credit': credit(src), 'bg': edge_color(im)})
         manifest[slug] = items
     json.dump(manifest, open(os.path.join(out_dir, 'manifest.json'), 'w'), indent=1)
     print(json.dumps({k: len(v) for k, v in manifest.items()}))

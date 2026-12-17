@@ -1,44 +1,49 @@
-// GCD Electives: sticky course bar, arc menu, galleries
+// GCD Electives: floating course dock, category menu, galleries
 (function () {
   const mobile = window.matchMedia('(max-width: 768px)');
   const dock = document.getElementById('dock');
-  const bar = document.getElementById('dock-bar');
-  const barBtn = bar.querySelector('.dock-bar-btn');
-  const barLabel = document.getElementById('dock-bar-label');
-  const panel = document.getElementById('dock-panel');
+  const float = document.getElementById('dock-float');
+  const head = document.getElementById('float-head');
+  const label = document.getElementById('float-label');
+  const closeBtn = document.getElementById('float-close');
+  const body = document.getElementById('float-body');
   const scrim = document.getElementById('dock-scrim');
 
-  // 1. Show the slim bar only once the full dock has scrolled out of view
-  bar.hidden = false;
-  bar.classList.add('is-hidden');
+  // 1. Once the dock scrolls out of view, it follows the page as a slim bar
   new IntersectionObserver(([entry]) => {
     const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-    bar.classList.toggle('is-hidden', !past);
-    if (!past) closePanel();
+    float.classList.toggle('is-hidden', !past);
+    if (!past) close();
   }).observe(dock);
 
-  // 2. The bar names the arc currently on screen
-  const arcs = document.querySelectorAll('.arc');
+  // 2. The bar names the category on screen
   const arcObserver = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) barLabel.textContent = en.target.dataset.arc; });
+    entries.forEach((en) => { if (en.isIntersecting) label.textContent = en.target.dataset.arc; });
   }, { rootMargin: '-120px 0px -65% 0px' });
-  arcs.forEach((a) => arcObserver.observe(a));
+  document.querySelectorAll('.arc').forEach((a) => arcObserver.observe(a));
 
-  // 3. Tapping the bar opens the full course menu
-  function openPanel() {
-    panel.hidden = false; scrim.hidden = false;
-    barBtn.setAttribute('aria-expanded', 'true');
+  // 3. Tapping the bar opens the full dock in place; the category name dissolves
+  function open() {
+    float.classList.add('is-open');
+    head.setAttribute('aria-expanded', 'true');
+    body.inert = false; closeBtn.tabIndex = 0;
+    scrim.classList.add('is-on');
     if (mobile.matches) document.body.style.overflow = 'hidden';
+    closeBtn.focus({ preventScroll: true });
   }
-  function closePanel() {
-    panel.hidden = true; scrim.hidden = true;
-    barBtn.setAttribute('aria-expanded', 'false');
+  function close() {
+    if (!float.classList.contains('is-open')) return;
+    float.classList.remove('is-open');
+    head.setAttribute('aria-expanded', 'false');
+    body.inert = true; closeBtn.tabIndex = -1;
+    scrim.classList.remove('is-on');
     document.body.style.overflow = '';
   }
-  barBtn.addEventListener('click', () => (panel.hidden ? openPanel() : closePanel()));
-  scrim.addEventListener('click', closePanel);
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closePanel(); });
-  panel.addEventListener('click', (ev) => { if (ev.target.closest('a')) closePanel(); });
+  head.addEventListener('click', open);
+  closeBtn.addEventListener('click', () => { close(); head.focus({ preventScroll: true }); });
+  scrim.addEventListener('click', close);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+  body.addEventListener('click', (ev) => { if (ev.target.closest('a')) close(); });
 
   // 4. On phones, arc names open and close their course lists
   dock.querySelectorAll('.dock-arc-head').forEach((head) => {
