@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 60px 38px;
 }
 .dock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; max-width: var(--content); margin: 0 auto; }
-.dock-arc { align-self: start; border-left: 1px solid var(--rule-gray); padding: 2px 0 2px 16px; display: flex; flex-direction: column; gap: 16px; }
+.dock-arc { border-left: 1px solid var(--rule-gray); padding: 2px 0 2px 16px; display: flex; flex-direction: column; gap: 16px; }
 .dock-arc-head {
   display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left;
   font-family: var(--text); font-weight: 700; font-size: 26px; line-height: 40px; letter-spacing: 0.04em; cursor: default;
@@ -88,32 +88,32 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dock-float.is-hidden { top: calc(-1 * var(--bar-h) - 24px); opacity: 0; }
 .dock-float.is-hidden .float-shell { pointer-events: none; }
 .float-shell {
-  pointer-events: auto; position: relative; width: min(var(--content), 100%); min-height: var(--bar-h);
-  display: grid; grid-template-rows: 0fr; border-radius: 48px;
+  pointer-events: auto; position: relative; width: min(var(--content), 100%);
+  display: grid; grid-template-rows: calc(var(--bar-h) - 4px) 0fr; border-radius: 48px;
   border: 2px solid transparent;
   background: linear-gradient(var(--dock-bg), var(--dock-bg)) padding-box, var(--grad-ring) border-box;
   box-shadow: 0 6px 24px rgba(0,0,0,.06);
   transition: width .32s ease, grid-template-rows .32s ease, border-radius .32s ease, box-shadow .32s ease;
 }
+/* one toggle, same place open or closed: the label crossfades, the chevron turns */
 .float-head {
-  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bar-h) - 4px);
   display: flex; align-items: center; justify-content: center; gap: 14px;
-  font-weight: 700; font-size: 26px; letter-spacing: 0.04em; transition: opacity .18s ease;
+  font-weight: 700; font-size: 26px; letter-spacing: 0.04em;
 }
-.float-close {
-  position: absolute; top: 18px; right: 24px; width: 40px; height: 40px; z-index: 1;
-  display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .18s ease;
-}
-.float-close .chev { transform: rotate(180deg); }
+.float-labels { display: grid; justify-items: center; }
+.float-labels > span { grid-area: 1 / 1; transition: opacity .18s ease; }
+.float-alt { opacity: 0; }
+.float-head .chev { transition: transform .25s ease; }
 .float-body { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .18s ease; }
-.float-inner { padding: 60px 38px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; }
+.float-inner { padding: 24px 38px 56px; max-height: calc(100vh - 36px - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain; }
 .float-body .dock-arc-head .chev { display: none; }
 
 .dock-float.is-open .float-shell {
-  width: min(var(--dock-w), 100%); grid-template-rows: 1fr; border-radius: 60px; box-shadow: 0 12px 40px rgba(0,0,0,.10);
+  width: min(var(--dock-w), 100%); grid-template-rows: calc(var(--bar-h) - 4px) 1fr; border-radius: 60px; box-shadow: 0 12px 40px rgba(0,0,0,.10);
 }
-.dock-float.is-open .float-head { opacity: 0; pointer-events: none; }
-.dock-float.is-open .float-close { opacity: 1; pointer-events: auto; transition-delay: .14s; }
+.dock-float.is-open .float-label { opacity: 0; }
+.dock-float.is-open .float-alt { opacity: 1; transition-delay: .08s; }
+.dock-float.is-open .float-head .chev { transform: rotate(180deg); }
 .dock-float.is-open .float-body { opacity: 1; transition-delay: .14s; }
 
 .dock-scrim {
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dock-scrim.is-on { opacity: 1; pointer-events: auto; }
 
 @media (prefers-reduced-motion: reduce) {
-  .float-shell, .float-head, .float-close, .float-body, .dock-scrim, .dock-float { transition: none !important; }
+  .float-shell, .float-labels > span, .float-head .chev, .float-body, .dock-scrim, .dock-float { transition: none !important; }
 }
 
 /* ─── Semester + questions ────────────────────────────── */
@@ -201,8 +201,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .dock-float { top: 10px; }
   .float-head { font-size: 18px; }
   .float-shell, .dock-float.is-open .float-shell { border-radius: 28px; }
-  .float-inner { padding: 56px 16px 20px; max-height: calc(100dvh - 24px); }
-  .float-close { top: 10px; right: 12px; }
+  .float-inner { padding: 12px 16px 20px; max-height: calc(100dvh - 24px - var(--bar-h)); }
   .float-body .dock-arc ul { display: flex; padding-bottom: 6px; }
   .float-body .dock-arc-head { cursor: default; }
 

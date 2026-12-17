@@ -157,9 +157,8 @@ page = f'''<!doctype html>
 <div class="dock-float is-hidden" id="dock-float">
   <div class="float-shell">
     <button class="float-head" id="float-head" type="button" aria-expanded="false" aria-controls="float-body">
-      <span class="float-label" id="float-label">{e(arcs[0])}</span>{CHEVRON}
+      <span class="float-labels"><span class="float-label" id="float-label">{e(arcs[0])}</span><span class="float-alt" aria-hidden="true">Continue browsing</span></span>{CHEVRON}
     </button>
-    <button class="float-close" id="float-close" type="button" aria-label="Close the course list" tabindex="-1">{CHEVRON}</button>
     <div class="float-body" id="float-body" inert><div class="float-inner">{dock_list()}</div></div>
   </div>
 </div>

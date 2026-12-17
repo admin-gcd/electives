@@ -5,7 +5,6 @@
   const float = document.getElementById('dock-float');
   const head = document.getElementById('float-head');
   const label = document.getElementById('float-label');
-  const closeBtn = document.getElementById('float-close');
   const body = document.getElementById('float-body');
   const scrim = document.getElementById('dock-scrim');
 
@@ -22,25 +21,23 @@
   }, { rootMargin: '-120px 0px -65% 0px' });
   document.querySelectorAll('.arc').forEach((a) => arcObserver.observe(a));
 
-  // 3. Tapping the bar opens the full dock in place; the category name dissolves
+  // 3. Tapping the bar opens the full dock in place; the same toggle closes it
   function open() {
     float.classList.add('is-open');
     head.setAttribute('aria-expanded', 'true');
-    body.inert = false; closeBtn.tabIndex = 0;
+    body.inert = false;
     scrim.classList.add('is-on');
     if (mobile.matches) document.body.style.overflow = 'hidden';
-    closeBtn.focus({ preventScroll: true });
   }
   function close() {
     if (!float.classList.contains('is-open')) return;
     float.classList.remove('is-open');
     head.setAttribute('aria-expanded', 'false');
-    body.inert = true; closeBtn.tabIndex = -1;
+    body.inert = true;
     scrim.classList.remove('is-on');
     document.body.style.overflow = '';
   }
-  head.addEventListener('click', open);
-  closeBtn.addEventListener('click', () => { close(); head.focus({ preventScroll: true }); });
+  head.addEventListener('click', () => (float.classList.contains('is-open') ? close() : open()));
   scrim.addEventListener('click', close);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
   body.addEventListener('click', (ev) => { if (ev.target.closest('a')) close(); });
