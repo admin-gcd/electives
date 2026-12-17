@@ -131,6 +131,11 @@ def collage(seed):
 
 mast_html = collage(data['semester'])
 
+import hashlib
+def ver(path):  # changes whenever the file changes, so browsers never mix old and new files
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
+CSS_V, JS_V = ver('assets/site.css'), ver('assets/site.js')
+
 email = data['email']
 page = f'''<!doctype html>
 <html lang="en">
@@ -144,7 +149,7 @@ page = f'''<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inclusive+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,600,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={CSS_V}">
 </head>
 <body>
 <header class="masthead" aria-hidden="true"><div class="mast-canvas">{mast_html}</div></header>
@@ -185,7 +190,7 @@ page = f'''<!doctype html>
     <p class="fine">Images show student work from the department's courses.</p>
   </footer>
 </main>
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 '''
